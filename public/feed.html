@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Inkstagram</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .feed-wrap { max-width: 680px; margin: 0 auto; padding: 74px 14px 40px 14px; }
+    .post-card { border: 2px solid var(--border); border-radius: 18px; background: var(--bg); padding: 16px; margin-bottom: 18px; }
+    .post-img { max-width: 100%; max-height: 360px; border-radius: 12px; border: 1.5px solid var(--border); margin: 10px 0; display: block; }
+    .comment-box { background: var(--surface); border-radius: 12px; padding: 8px 12px; margin-top: 10px; font-size: 15px; }
+    .chat-popup-frame {
+      display: none; position: fixed; top: 58px; right: 12px; left: 12px; bottom: 12px;
+      max-width: 520px; margin: 0 auto; z-index: 60; background: var(--bg);
+      border: 3px solid var(--text); border-radius: 18px; overflow: hidden;
+    }
+    .chat-popup-bar { background: var(--surface); border-bottom: 2px solid var(--border); padding: 8px 12px; display: table; width: 100%; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-cell">
+        <span class="room-title">E-Inkstagram</span>
+        <span id="whoami" class="user-badge"></span>
+      </div>
+      <div class="header-cell" style="text-align: right;">
+        <button type="button" onclick="toggleChatPopup()" id="chat-toggle-btn">ReaderChat</button>
+        <a href="/chat.html"><button type="button">Full Chat</button></a>
+        <button type="button" onclick="toggleTheme()" id="theme-btn">Night</button>
+        <form method="POST" action="/api/logout" style="display: inline; margin: 0;"><button type="submit">Log Out</button></form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ReaderChat Popup Window -->
+  <div id="chat-popup" class="chat-popup-frame">
+    <div class="chat-popup-bar">
+      <div style="display: table-cell; vertical-align: middle;"><strong>ReaderChat Quick View</strong></div>
+      <div style="display: table-cell; text-align: right;">
+        <a href="https://readerchat.thecoderboss.workers.dev/chat.html"><button type="button">Expand</button></a>
+        <button type="button" onclick="toggleChatPopup()">Close</button>
+      </div>
+    </div>
+    <iframe id="chat-iframe" src="" style="width: 100%; height: calc(100% - 46px); border: 0;"></iframe>
+  </div>
+
+  <div class="feed-wrap">
+    <!-- New Post Box (Zero laggy file picker!) -->
+    <div class="post-card">
+      <strong style="font-size: 18px;">Share a Post</strong>
+      <form method="POST" action="/api/posts/create" style="margin-top: 10px;">
+        <p style="margin: 0 0 8px 0;"><input type="text" name="caption" placeholder="What are you reading or thinking about?" required maxlength="600" /></p>
+        <p style="margin: 0 0 10px 0;"><input type="text" name="image_url" placeholder="Optional image or book cover link (https://...)" /></p>
+        <button type="submit" class="primary-btn">Post to E-Inkstagram</button>
+      </form>
+    </div>
+
+    <div id="posts-feed"><p style="color: var(--muted);">Loading feed...</p></div>
+  </div>
+  <script>
+    var currentUser = '';
+    var isAdmin = false;
+
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.className = 'dark';
+      document.getElementById('theme-btn').textContent = 'Day';
+    }
+
+    function toggleTheme() {
+      var isDark = document.body.className === 'dark';
+      document.body.className = isDark ? '' : 'dark';
+      localStorage.setItem('theme', isDark ? 'light' : 'dark');
+      document.getElementById('theme-btn').textContent = isDark ? 'Night' : 'Day';
+    }
+
+    function toggleChatPopup() {
+      var popup = document.getElementById('chat-popup');
+      var iframe = document.getElementById('chat-iframe');
+      if (popup.style.display === 'block') {
+        popup.style.display = 'none';
+      } else {
+        if (!iframe.src || iframe.src === window.location.href) iframe.src = 'https://readerchat.thecoderboss.workers.dev/chat.html?popup=1';
+        popup.style.display = 'block';
+      }
+    }
+
+    function escapeHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function init() {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', '/api/me?t=' + Date.now(), true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          var data = JSON.parse(xhr.responseText);
+          if (!data.user) { window.location.replace('/'); return; }
+          currentUser = data.user.username;
+          isAdmin = data.user.is_admin === 1;
+          document.getElementById('whoami').textContent = '@' + currentUser;
+          loadFeed();
+        }
+      };
+      xhr.send();
+    }
+
+    function loadFeed() {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', '/api/posts?t=' + Date.now(), true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          var data = JSON.parse(xhr.responseText);
+          var posts = data.posts, comments = data.comments, html = '';
+
+          if (!posts.length) {
+            document.getElementById('posts-feed').innerHTML = '<p style="text-align:center; color:var(--muted);">No posts yet. Be the first to post on E-Inkstagram!</p>';
+            return;
+          }
+
+          for (var i = 0; i < posts.length; i++) {
+            var p = posts[i];
+            var delBtn = isAdmin ? ' <form method="POST" action="/api/admin/delete-post" style="display:inline; margin:0; float:right;"><input type="hidden" name="post_id" value="' + p.id + '"><button type="submit" style="padding:3px 9px; font-size:12px;">Delete</button></form>' : '';
+            var imgHtml = p.book_cover ? '<img class="post-img" src="' + escapeHtml(p.book_cover) + '" alt="Post image" />' : '';
+
+            var commHtml = '';
+            for (var j = 0; j < comments.length; j++) {
+              if (comments[j].post_id === p.id) {
+                commHtml += '<div class="comment-box"><strong>' + escapeHtml(comments[j].username) + ':</strong> ' + escapeHtml(comments[j].body) + '</div>';
+              }
+            }
+
+            html += '<div class="post-card">' +
+              '<div><strong>@' + escapeHtml(p.username) + '</strong>' + delBtn + '</div>' +
+              '<p style="margin: 10px 0;">' + escapeHtml(p.caption) + '</p>' + imgHtml +
+              '<form method="POST" action="/api/posts/like" style="display:inline; margin:0;">' +
+                '<input type="hidden" name="post_id" value="' + p.id + '">' +
+                '<button type="submit">' + (p.liked_by_me ? 'Liked' : 'Like') + ' (' + p.like_count + ')</button>' +
+              '</form>' +
+              commHtml +
+              '<form method="POST" action="/api/posts/comment" style="margin-top:10px;">' +
+                '<input type="hidden" name="post_id" value="' + p.id + '">' +
+                '<table style="width:100%;"><tr>' +
+                  '<td style="width:76%; padding-right:6px;"><input type="text" name="body" placeholder="Add a comment..." required maxlength="250" style="padding:8px 12px; font-size:15px;" /></td>' +
+                  '<td style="width:24%;"><button type="submit" style="width:100%;">Reply</button></td>' +
+                '</tr></table>' +
+              '</form></div>';
+          }
+          document.getElementById('posts-feed').innerHTML = html;
+        }
+      };
+      xhr.send();
+    }
+
+    init();
+  </script>
+</body>
+</html>
