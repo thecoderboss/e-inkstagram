@@ -1,0 +1,15 @@
+{
+  "name": "e-inkstagram",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "einkstagram-db",
+      "database_id": "3f0807e7-2fe7-47e3-a12d-574662377408"
+    }
+  ]
+}
