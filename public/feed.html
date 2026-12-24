@@ -109,11 +109,16 @@
 
     function toggleChatPopup() {
       var popup = document.getElementById('chat-popup');
+      var backdrop = document.getElementById('chat-backdrop');
       var iframe = document.getElementById('chat-iframe');
       if (popup.style.display === 'block') {
         popup.style.display = 'none';
+        backdrop.style.display = 'none';
       } else {
-        if (!iframe.src || iframe.src === window.location.href) iframe.src = 'https://readerchat.thecoderboss.workers.dev/chat.html?popup=1';
+        if (!iframe.src || iframe.src === window.location.href) {
+          iframe.src = 'https://readerchat.thecoderboss.workers.dev/chat.html?popup=1';
+        }
+        backdrop.style.display = 'block';
         popup.style.display = 'block';
       }
     }
