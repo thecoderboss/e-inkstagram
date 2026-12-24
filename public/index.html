@@ -34,8 +34,8 @@
   </div>
 
   <script>
-    var nextPage = '/chat.html'; // Change to '/feed.html' on E-Inkstagram!
-
+    var nextPage = '/feed.html';
+    
     function checkAutoLogin() {
       var xhr = new XMLHttpRequest();
       xhr.open('GET', '/api/me?t=' + Date.now(), true);
