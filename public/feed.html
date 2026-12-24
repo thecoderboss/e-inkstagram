@@ -30,7 +30,9 @@
         <button type="button" onclick="toggleChatPopup()" id="chat-toggle-btn">ReaderChat</button>
         <a href="/chat.html"><button type="button">Full Chat</button></a>
         <button type="button" onclick="toggleTheme()" id="theme-btn">Night</button>
-        <form method="POST" action="/api/logout" style="display: inline; margin: 0;"><button type="submit">Log Out</button></form>
+        <form method="POST" action="/api/logout" onsubmit="localStorage.removeItem('forever_token')" style="display: inline; margin: 0;">
+            <button type="submit">Log Out</button>
+        </form>
       </div>
     </div>
   </div>
