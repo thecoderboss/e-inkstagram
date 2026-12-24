@@ -14,8 +14,11 @@
       display: none;
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: var(--bg);
-      z-index: 55;
+      background-color: #ffffff;
+      z-index: 998;
+    }
+    body.dark .chat-popup-backdrop {
+      background-color: #111113;
     }
     .chat-popup-frame {
       display: none;
@@ -23,18 +26,26 @@
       top: 12px; right: 12px; left: 12px; bottom: 12px;
       max-width: 540px;
       margin: 0 auto;
-      z-index: 60;
-      background: var(--bg);
-      border: 3px solid var(--text);
+      z-index: 999;
+      background-color: #ffffff;
+      border: 3px solid #111111;
       border-radius: 18px;
       overflow: hidden;
     }
+    body.dark .chat-popup-frame {
+      background-color: #111113;
+      border-color: #f4f4f6;
+    }
     .chat-popup-bar {
-      background: var(--surface);
-      border-bottom: 2px solid var(--border);
+      background-color: #f4f4f6;
+      border-bottom: 2px solid #111111;
       padding: 8px 12px;
       display: table;
       width: 100%;
+    }
+    body.dark .chat-popup-bar {
+      background-color: #1c1c1f;
+      border-bottom-color: #f4f4f6;
     }
   </style>
 </head>
