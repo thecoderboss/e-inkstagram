@@ -1,0 +1,261 @@
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible&family=JetBrains+Mono&family=Lexend&family=Literata&family=Merriweather&display=swap');
+
+/* Custom Bubble Tints (Pastel for Libra Colour, clean greyscale on B&W Kobos) */
+body.color-blue { --my-bubble: #dbeafe; }
+body.color-green { --my-bubble: #dcfce7; }
+body.color-pink { --my-bubble: #fce7f3; }
+body.color-yellow { --my-bubble: #fef9c3; }
+body.color-purple { --my-bubble: #f3e8ff; }
+
+body.dark.color-blue { --my-bubble: #1e3a5f; }
+body.dark.color-green { --my-bubble: #143d29; }
+body.dark.color-pink { --my-bubble: #4a1d35; }
+body.dark.color-yellow { --my-bubble: #423b16; }
+body.dark.color-purple { --my-bubble: #351e4d; }
+
+select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 17px;
+  font-family: inherit;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.color-swatch {
+  display: inline-block;
+  padding: 8px 14px;
+  margin: 4px 6px 4px 0;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+:root {
+  --bg: #ffffff;
+  --surface: #f4f4f6;
+  --text: #111111;
+  --muted: #555555;
+  --border: #d0d0d5;
+  --my-bubble: #dbeafe;     /* Soft sky blue on Libra Colour, clean light grey on B&W */
+  --other-bubble: #f1f1f4;  /* Soft neutral bubble */
+  --accent: #111111;
+  --accent-text: #ffffff;
+}
+
+body.dark {
+  --bg: #111113;
+  --surface: #1c1c1f;
+  --text: #f4f4f6;
+  --muted: #a0a0a8;
+  --border: #333338;
+  --my-bubble: #1e3a5f;
+  --other-bubble: #222226;
+  --accent: #f4f4f6;
+  --accent-text: #111113;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Georgia, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* Sticky Top Header */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--border);
+  z-index: 10;
+}
+
+.header-inner {
+  max-width: 960px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: table;
+  width: 100%;
+}
+
+.header-cell {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.room-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.user-badge {
+  font-size: 14px;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+/* Slightly more compact header buttons so all 5 fit on 1 line */
+.header button {
+  padding: 6px 11px;
+  font-size: 14px;
+}
+
+/* Full-Screen Scrollable Chat Space */
+.chat-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 74px 16px 86px 16px;
+  min-height: 100vh;
+}
+
+.msg-row {
+  margin-bottom: 14px;
+  clear: both;
+  overflow: hidden;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 11px 15px;
+  border-radius: 18px;
+  background: var(--other-bubble);
+  border: 1.5px solid var(--border);
+  float: left;
+  word-wrap: break-word;
+}
+
+.msg-row.mine .bubble {
+  background: var(--my-bubble);
+  float: right;
+  border-bottom-right-radius: 4px;
+}
+
+.msg-row:not(.mine) .bubble {
+  border-bottom-left-radius: 4px;
+}
+
+.msg-meta {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+/* Sticky Bottom Compose Bar */
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  border-top: 2px solid var(--border);
+  padding: 10px 16px;
+  z-index: 10;
+}
+
+.footer-inner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.compose-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 18px;
+  font-family: inherit;
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--text);
+}
+
+button {
+  padding: 8px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button.primary-btn {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  padding: 11px 20px;
+  font-size: 17px;
+  border-radius: 24px;
+  width: 100%;
+}
+
+/* Clean Sign-In Screen */
+.auth-wrap {
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 28px 24px;
+  border: 2px solid var(--border);
+  border-radius: 22px;
+  background: var(--bg);
+}
+
+.error-banner {
+  background: var(--surface);
+  border: 1.5px solid var(--text);
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.reply-quote {
+  border-left: 3px solid var(--text);
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  opacity: 0.85;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 6px;
+}
+
+.reply-banner {
+  display: none;
+  padding: 6px 12px;
+  margin-bottom: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+}
