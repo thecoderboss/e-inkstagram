@@ -61,6 +61,13 @@
     <div id="posts-feed"><p style="color: var(--muted);">Loading feed...</p></div>
   </div>
   <script>
+  if (window.location.search.indexOf('save_token=') !== -1) {
+      var tok = window.location.search.split('save_token=')[1].split('&')[0];
+      localStorage.setItem('forever_token', tok);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    
     var currentUser = '';
     var isAdmin = false;
 
